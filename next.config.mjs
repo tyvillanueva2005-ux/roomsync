@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-};
+// Every RoomSync page shows live household data from Supabase, so pages render
+// per request (the classic model) instead of using Cache Components.
+const nextConfig = {};
 
 export default nextConfig;
