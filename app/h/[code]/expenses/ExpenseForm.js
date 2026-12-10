@@ -19,6 +19,7 @@ function blank(roommates, today) {
 
 export default function ExpenseForm({ code, roommates, expense, today }) {
   const [state, action, pending] = useActionState(saveExpense, null);
+  const [touched, setTouched] = useState(false);
   const [form, setForm] = useState(() => expense ? {
     name: expense.name,
     amount: (expense.amount_cents / 100).toFixed(2),
@@ -29,12 +30,15 @@ export default function ExpenseForm({ code, roommates, expense, today }) {
   } : blank(roommates, today));
 
   // Clear the form after a new expense is saved.
-  useEffect(() => { if (state?.ok && !expense) setForm(blank(roommates, today)); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (state?.ok && !expense) setForm(blank(roommates, today));
+    setTouched(false);
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
-  const toggle = (id) => setForm((f) => ({
+  const set = (field) => (e) => { setTouched(true); setForm((f) => ({ ...f, [field]: e.target.value })); };
+  const toggle = (id) => { setTouched(true); setForm((f) => ({
     ...f, split: f.split.includes(id) ? f.split.filter((s) => s !== id) : [...f.split, id],
-  }));
+  })); };
 
   const cents = toCents(form.amount);
   const splitIds = roommates.map((r) => r.id).filter((id) => form.split.includes(id));
@@ -44,7 +48,7 @@ export default function ExpenseForm({ code, roommates, expense, today }) {
 
   return (
     <form action={action}>
-      {state?.error && <div className="error" role="alert">{state.error}</div>}
+      {state?.error && !touched && <div className="error" role="alert">{state.error}</div>}
       <input type="hidden" name="code" value={code} />
       {expense && <input type="hidden" name="id" value={expense.id} />}
 
@@ -105,7 +109,7 @@ export default function ExpenseForm({ code, roommates, expense, today }) {
       <div className="actions">
         <button type="submit" disabled={pending}>{pending ? "Saving…" : expense ? "Save changes" : "Add expense"}</button>
         {expense && <Link href={`/h/${code}/expenses`} className="button-link">Cancel</Link>}
-        {state?.ok && !expense && <span className="success">Expense added.</span>}
+        {state?.ok && !expense && !touched && <span className="success">Expense added.</span>}
       </div>
     </form>
   );

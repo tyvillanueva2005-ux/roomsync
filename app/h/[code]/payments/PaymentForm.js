@@ -18,6 +18,7 @@ function blank(roommates, today) {
 export default function PaymentForm({ code, roommates, payment, prefill, today }) {
   const router = useRouter();
   const [state, action, pending] = useActionState(savePayment, null);
+  const [touched, setTouched] = useState(false);
   const [form, setForm] = useState(() => {
     if (payment) {
       return {
@@ -38,19 +39,20 @@ export default function PaymentForm({ code, roommates, payment, prefill, today }
 
   // After a new payment is saved, clear the form and drop any prefill from the URL.
   useEffect(() => {
+    setTouched(false);
     if (state?.ok && !payment) {
       setForm(blank(roommates, today));
       if (prefill) router.replace(`/h/${code}/payments`, { scroll: false });
     }
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const set = (field) => (e) => { setTouched(true); setForm((f) => ({ ...f, [field]: e.target.value })); };
 
   if (roommates.length < 2) return <p className="empty">Payments need at least two roommates.</p>;
 
   return (
     <form action={action}>
-      {state?.error && <div className="error" role="alert">{state.error}</div>}
+      {state?.error && !touched && <div className="error" role="alert">{state.error}</div>}
       <input type="hidden" name="code" value={code} />
       {payment && <input type="hidden" name="id" value={payment.id} />}
 
@@ -90,7 +92,7 @@ export default function PaymentForm({ code, roommates, payment, prefill, today }
       <div className="actions">
         <button type="submit" disabled={pending}>{pending ? "Saving…" : payment ? "Save changes" : "Record payment"}</button>
         {payment && <Link href={`/h/${code}/payments`} className="button-link">Cancel</Link>}
-        {state?.ok && !payment && <span className="success">Payment recorded.</span>}
+        {state?.ok && !payment && !touched && <span className="success">Payment recorded.</span>}
       </div>
     </form>
   );

@@ -115,6 +115,8 @@ nav.tabs a.active { color: var(--text); border-bottom-color: var(--accent); }
 /* ---------- layout ---------- */
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 .grid.two { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+/* Let wide content (like the availability table) scroll inside its card instead of stretching the column. */
+.grid > * { min-width: 0; }
 @media (max-width: 760px) { .grid.two { grid-template-columns: 1fr; } }
 
 .card {
@@ -220,7 +222,7 @@ button.link { background: none; border: none; color: var(--accent); padding: 0; 
 .suggestion .who { font-weight: 700; }
 .suggestion p { margin: 6px 0 0; font-size: 0.9rem; }
 .ranking { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
-.ranking th, .ranking td { text-align: left; padding: 4px 6px; border-top: 1px solid var(--border); }
+.ranking th, .ranking td { text-align: left; padding: 4px 4px; border-top: 1px solid var(--border); white-space: nowrap; }
 .ranking th { color: var(--muted); font-weight: 600; }
 details summary { cursor: pointer; font-size: 0.85rem; color: var(--accent); margin-top: 8px; }
 
@@ -234,3 +236,4 @@ details summary { cursor: pointer; font-size: 0.85rem; color: var(--accent); mar
 .divider { text-align: center; color: var(--muted); margin: 20px 0; font-size: 0.85rem; }
 .recent a { display: inline-block; margin: 0 8px 8px 0; }
 .footer-note { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 32px; }
+.table-wrap { overflow-x: auto; }

@@ -28,12 +28,14 @@ export default function ChoreForm({ code, roommates, availability, chores, chore
   } : blank(today));
   // Until someone picks an assignee by hand, the suggestion is used.
   const [picked, setPicked] = useState(Boolean(chore));
+  const [touched, setTouched] = useState(false);
 
   useEffect(() => {
     if (state?.ok && !chore) { setForm(blank(today)); setPicked(false); }
+    setTouched(false);
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const set = (field) => (e) => { setTouched(true); setForm((f) => ({ ...f, [field]: e.target.value })); };
 
   const minutes = Number(form.est_minutes);
   const validMinutes = Number.isInteger(minutes) && minutes >= 1 && minutes <= 600;
@@ -54,7 +56,7 @@ export default function ChoreForm({ code, roommates, availability, chores, chore
 
   return (
     <form action={action}>
-      {state?.error && <div className="error" role="alert">{state.error}</div>}
+      {state?.error && !touched && <div className="error" role="alert">{state.error}</div>}
       <input type="hidden" name="code" value={code} />
       {chore && <input type="hidden" name="id" value={chore.id} />}
 
@@ -94,24 +96,29 @@ export default function ChoreForm({ code, roommates, availability, chores, chore
           <p>{rec.reason}</p>
           <details>
             <summary>How everyone compares</summary>
-            <table className="ranking">
-              <thead>
-                <tr><th>Roommate</th><th>Done</th><th>Assigned</th><th>Free time</th><th></th></tr>
-              </thead>
-              <tbody>
-                {rec.ranking.map((r) => (
-                  <tr key={r.id}>
-                    <td>{r.name}</td>
-                    <td>{r.completedPoints} pts</td>
-                    <td>{r.assignedPoints} pts</td>
-                    <td>{rec.hasAvailability ? hours(r.freeMinutes) : "not set"}</td>
-                    <td>{rec.hasAvailability ? (r.hasTime ? "✓ has time" : "too busy") : ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="table-wrap">
+              <table className="ranking">
+                <thead>
+                  <tr><th>Roommate</th><th title="Points from completed chores">Done</th><th title="Points from open chores assigned to them">To do</th><th title="Free time before the due date">Free</th></tr>
+                </thead>
+                <tbody>
+                  {rec.ranking.map((r) => (
+                    <tr key={r.id}>
+                      <td>{r.name}</td>
+                      <td>{r.completedPoints}</td>
+                      <td>{r.assignedPoints}</td>
+                      <td>
+                        {!rec.hasAvailability ? "not set"
+                          : r.hasTime ? <span className="owed">{hours(r.freeMinutes)} ✓</span>
+                          : <span className="owes">{hours(r.freeMinutes)} ✗</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className="muted">
-              Free time = availability from today to the due date, minus other chores they have due by then.
+              Done and To do are points. Free = availability from today to the due date, minus other chores they have due by then (✗ = not enough for this chore).
               Lowest done + assigned points wins; ties go to more free time.
             </p>
           </details>
@@ -138,7 +145,7 @@ export default function ChoreForm({ code, roommates, availability, chores, chore
           {pending ? "Saving…" : chore ? "Save changes" : assignedTo ? `Assign to ${nameOf(assignedTo)}` : "Add chore"}
         </button>
         {chore && <Link href={`/h/${code}/chores`} className="button-link">Cancel</Link>}
-        {state?.ok && !chore && <span className="success">Chore added.</span>}
+        {state?.ok && !chore && !touched && <span className="success">Chore added.</span>}
       </div>
     </form>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadHousehold } from "@/lib/data";
-import { difficultyLabel } from "@/lib/points";
+import { difficultyLabel, pts } from "@/lib/points";
 import { formatDate, todayISO } from "@/lib/dates";
 import { deleteChore, reopenChore } from "@/app/actions";
 import { ConfirmButton } from "../client-bits";
@@ -46,7 +46,7 @@ export default async function ChoresPage({ params, searchParams }) {
                       </div>
                       <div className="item-meta">
                         {c.assigned_to ? <>Assigned to <strong>{nameOf[c.assigned_to]}</strong></> : <em>Unassigned</em>}
-                        {" · "}{c.est_minutes} min · {difficultyLabel(c.difficulty)} · {c.points} pts
+                        {" · "}{c.est_minutes} min · {difficultyLabel(c.difficulty)} · {pts(c.points)}
                       </div>
                     </div>
                     <div className="item-side">
@@ -84,7 +84,7 @@ export default async function ChoresPage({ params, searchParams }) {
                       </div>
                     </div>
                     <div className="item-side">
-                      <span className="badge">+{c.points} pts</span>
+                      <span className="badge">+{pts(c.points)}</span>
                       <div className="item-actions">
                         <ConfirmButton action={reopenChore} fields={{ code: joinCode, id: c.id }} label="Undo"
                           className="ghost small" confirmText={`Move "${c.name}" back to To do? Its points will be removed.`} />

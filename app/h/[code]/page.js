@@ -5,6 +5,7 @@ import { money } from "@/lib/money";
 import { computeBalances, settleUp } from "@/lib/balances";
 import { addDays, formatDate, todayISO } from "@/lib/dates";
 import { category } from "@/lib/categories";
+import { pts } from "@/lib/points";
 import DueBadge from "./DueBadge";
 
 export default async function Dashboard({ params }) {
@@ -49,7 +50,7 @@ export default async function Dashboard({ params }) {
     ...payments.map((p) => ({ key: `p${p.id}`, date: p.paid_on, at: p.created_at,
       text: <><strong>{nameOf[p.from_roommate]}</strong> paid back <strong>{nameOf[p.to_roommate]}</strong> {money(p.amount_cents)}</> })),
     ...done.map((c) => ({ key: `c${c.id}`, date: c.completed_at, at: c.created_at,
-      text: <><strong>{nameOf[c.completed_by] ?? "Someone"}</strong> finished {c.name} <span className="badge">+{c.points} pts</span></> })),
+      text: <><strong>{nameOf[c.completed_by] ?? "Someone"}</strong> finished {c.name} <span className="badge">+{pts(c.points)}</span></> })),
   ].filter((a) => a.date).sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at)).slice(0, 8);
 
   const isNew = expenses.length === 0 && chores.length === 0 && payments.length === 0;
@@ -124,7 +125,7 @@ export default async function Dashboard({ params }) {
                 <li key={c.id} className="item">
                   <div className="item-main">
                     <div className="item-title">{c.name}</div>
-                    <div className="item-meta">{c.assigned_to ? nameOf[c.assigned_to] : "Unassigned"} · {c.points} pts</div>
+                    <div className="item-meta">{c.assigned_to ? nameOf[c.assigned_to] : "Unassigned"} · {pts(c.points)}</div>
                   </div>
                   <DueBadge due={c.due_date} today={today} />
                 </li>
@@ -145,7 +146,7 @@ export default async function Dashboard({ params }) {
               <div className="bar-label">
                 <span>{r.name}</span>
                 <span className="muted">
-                  {r.points} pts · {Math.round((r.points / totalPoints) * 100)}% · {r.count} done{r.assigned ? ` · ${r.assigned} to do` : ""}
+                  {pts(r.points)} · {Math.round((r.points / totalPoints) * 100)}% · {r.count} done{r.assigned ? ` · ${r.assigned} to do` : ""}
                 </span>
               </div>
               <div className="bar"><span style={{ width: `${(r.points / maxPoints) * 100}%` }} /></div>
