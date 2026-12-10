@@ -90,3 +90,11 @@ alter table expenses enable row level security;
 alter table expense_shares enable row level security;
 alter table payments enable row level security;
 alter table chores enable row level security;
+
+-- Let the server's role (service_role, used by the secret key) read and write the tables.
+-- Newer Supabase projects don't grant this automatically. Nothing is granted to anon or
+-- authenticated, so the public key still can't touch household data.
+grant usage on schema public to service_role;
+grant select, insert, update, delete
+  on households, roommates, availability, expenses, expense_shares, payments, chores
+  to service_role;
