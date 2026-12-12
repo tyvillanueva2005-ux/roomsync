@@ -11,6 +11,7 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <body>
         {children}
+        <footer className="site-footer">Made for MIS325</footer>
         {/* Apply the saved theme before the page becomes interactive, to avoid a flash. */}
         <Script id="theme-init" strategy="beforeInteractive">
           {`try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}`}

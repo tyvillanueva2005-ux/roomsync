@@ -72,7 +72,7 @@ a { color: var(--accent); }
 main {
   max-width: 1000px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  padding: 24px 16px 32px;
 }
 main.narrow { max-width: 520px; padding-top: 48px; }
 
@@ -237,3 +237,4 @@ details summary { cursor: pointer; font-size: 0.85rem; color: var(--accent); mar
 .recent a { display: inline-block; margin: 0 8px 8px 0; }
 .footer-note { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 32px; }
 .table-wrap { overflow-x: auto; }
+.site-footer { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 0 16px 32px; }
