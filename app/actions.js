@@ -11,7 +11,8 @@ import { getHouseholdByCode } from "@/lib/data";
 import { generateCode } from "@/lib/code";
 import { toCents, splitEvenly } from "@/lib/money";
 import { chorePoints } from "@/lib/points";
-import { isValidISODate, todayISO } from "@/lib/dates";
+import { isValidISODate } from "@/lib/dates";
+import { viewerToday } from "@/lib/today";
 import { CATEGORIES } from "@/lib/categories";
 
 class InputError extends Error {}
@@ -295,7 +296,7 @@ export async function completeChore(_prev, formData) {
     const ids = await roommateIds(h.id);
     const completed_by = checkMember(ids, String(formData.get("completed_by") ?? ""), "who did it");
     must(await db().from("chores")
-      .update({ status: "done", completed_at: todayISO(), completed_by })
+      .update({ status: "done", completed_at: await viewerToday(), completed_by })
       .eq("id", String(formData.get("id"))).eq("household_id", h.id));
     refresh();
     return { ok: true, at: Date.now() };

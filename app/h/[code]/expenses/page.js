@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadHousehold } from "@/lib/data";
 import { money } from "@/lib/money";
-import { formatDate, todayISO } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
+import { viewerToday } from "@/lib/today";
 import { category } from "@/lib/categories";
 import { deleteExpense } from "@/app/actions";
 import { ConfirmButton } from "../client-bits";
@@ -70,7 +71,7 @@ export default async function ExpensesPage({ params, searchParams }) {
         <section className={`card${editing ? " editing" : ""}`}>
           <h2>{editing ? `Edit "${editing.name}"` : "Add an expense"}</h2>
           {edit && !editing && <p className="notice">That expense was deleted.</p>}
-          <ExpenseForm key={editing?.id ?? "new"} code={joinCode} roommates={roommates} expense={editing} today={todayISO()} />
+          <ExpenseForm key={editing?.id ?? "new"} code={joinCode} roommates={roommates} expense={editing} today={await viewerToday()} />
         </section>
 
         {total > 0 && (

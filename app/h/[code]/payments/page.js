@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadHousehold } from "@/lib/data";
 import { money } from "@/lib/money";
-import { formatDate, todayISO } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
+import { viewerToday } from "@/lib/today";
 import { computeBalances, settleUp } from "@/lib/balances";
 import { deletePayment } from "@/app/actions";
 import { ConfirmButton } from "../client-bits";
@@ -88,7 +89,7 @@ export default async function PaymentsPage({ params, searchParams }) {
           RoomSync only keeps a record. No real money is sent through the app.
         </p>
         <PaymentForm key={editing?.id ?? `new-${query.from ?? ""}-${query.to ?? ""}-${query.amount ?? ""}`}
-          code={joinCode} roommates={roommates} payment={editing} prefill={prefill} today={todayISO()} />
+          code={joinCode} roommates={roommates} payment={editing} prefill={prefill} today={await viewerToday()} />
       </section>
     </div>
   );

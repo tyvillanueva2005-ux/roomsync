@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { loadHousehold } from "@/lib/data";
 import { money } from "@/lib/money";
 import { computeBalances, settleUp } from "@/lib/balances";
-import { addDays, formatDate, todayISO } from "@/lib/dates";
+import { addDays, formatDate } from "@/lib/dates";
+import { viewerToday } from "@/lib/today";
 import { category } from "@/lib/categories";
 import { pts } from "@/lib/points";
 import DueBadge from "./DueBadge";
@@ -14,7 +15,7 @@ export default async function Dashboard({ params }) {
   if (!data) notFound();
   const { household, roommates, expenses, payments, chores, availability } = data;
   const base = `/h/${household.join_code}`;
-  const today = todayISO();
+  const today = await viewerToday();
   const nameOf = Object.fromEntries(roommates.map((r) => [r.id, r.name]));
 
   // Money

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadHousehold } from "@/lib/data";
 import { difficultyLabel, pts } from "@/lib/points";
-import { formatDate, todayISO } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
+import { viewerToday } from "@/lib/today";
 import { deleteChore, reopenChore } from "@/app/actions";
 import { ConfirmButton } from "../client-bits";
 import ChoreForm from "./ChoreForm";
@@ -16,7 +17,7 @@ export default async function ChoresPage({ params, searchParams }) {
   if (!data) notFound();
   const { household, roommates, chores, availability } = data;
   const joinCode = household.join_code;
-  const today = todayISO();
+  const today = await viewerToday();
   const nameOf = Object.fromEntries(roommates.map((r) => [r.id, r.name]));
   const editing = edit ? chores.find((c) => c.id === edit) ?? null : null;
 
